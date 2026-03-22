@@ -93,6 +93,12 @@ public class PitchService {
     public PitchResponse getPitchById(Long id) {
         Pitch pitch = pitchRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy sân"));
+
+        // Public endpoint chỉ hiển thị sân đang hoạt động, đã duyệt và chủ sân còn hoạt động
+        if (!pitch.getIsApproved() || !pitch.getIsActive() || !pitch.getOwner().getIsActive()) {
+            throw new RuntimeException("Không tìm thấy sân");
+        }
+
         return convertToResponse(pitch);
     }
     
@@ -103,7 +109,7 @@ public class PitchService {
     }
     
     public List<PitchResponse> getApprovedPitches() {
-        return pitchRepository.findByIsApprovedTrue().stream()
+        return pitchRepository.findByIsApprovedTrueAndIsActiveTrueAndOwnerIsActiveTrue().stream()
                 .map(this::convertToResponse)
                 .collect(Collectors.toList());
     }

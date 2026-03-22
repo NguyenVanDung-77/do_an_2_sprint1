@@ -10,26 +10,91 @@ const Navbar = () => {
     navigate('/login');
   };
 
+  const getTheme = () => {
+    if (!user) {
+      return {
+        gradient: 'linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #388E3C 100%)',
+        accent: '#FFD700',
+        shadow: '0 4px 20px rgba(27, 94, 32, 0.28)',
+      };
+    }
+
+    if (user.role === 'USER') {
+      return {
+        gradient: 'linear-gradient(135deg, #14532d 0%, #15803d 100%)',
+        accent: '#bef264',
+        shadow: '0 4px 20px rgba(20, 83, 45, 0.28)',
+      };
+    }
+
+    if (user.role === 'OWNER') {
+      return {
+        gradient: 'linear-gradient(135deg, #0f766e 0%, #14b8a6 100%)',
+        accent: '#99f6e4',
+        shadow: '0 4px 20px rgba(15, 118, 110, 0.28)',
+      };
+    }
+
+    return {
+      gradient: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)',
+      accent: '#fecaca',
+      shadow: '0 4px 20px rgba(127, 29, 29, 0.28)',
+    };
+  };
+
+  const theme = getTheme();
+
+  const roleLabel = user?.role === 'OWNER'
+    ? 'Chủ Sân'
+    : user?.role === 'ADMIN'
+      ? 'Quản Trị'
+      : 'Người Dùng';
+
+  const roleHomePath = user
+    ? (user.role === 'USER' ? '/user/home' : user.role === 'OWNER' ? '/owner/home' : '/admin/home')
+    : '/discover';
+
+  const mainNavLabel = user ? 'Bảng điều khiển' : 'Trang chủ';
+
+  const roleDescription = user?.role === 'OWNER'
+    ? 'Quản lý sân'
+    : user?.role === 'ADMIN'
+      ? 'Quản trị toàn hệ thống'
+      : 'Đặt sân';
+
   return (
-    <nav style={styles.nav}>
+    <nav style={{ ...styles.nav, background: theme.gradient, boxShadow: theme.shadow }}>
       <div style={styles.container}>
-        <Link to="/" style={styles.logo}>
+        <Link to={roleHomePath} style={styles.logo}>
           <span style={styles.logoIcon}>⚽</span>
           <span style={styles.logoText}>ĐặtSân</span>
           <span style={styles.logoPro}>247</span>
         </Link>
+
+        {user && (
+          <div style={{ ...styles.roleBadge, borderColor: theme.accent, color: theme.accent }}>
+            <span style={styles.roleBadgeTitle}>Vai trò: {roleLabel}</span>
+            <span style={styles.roleBadgeSubtitle}>{roleDescription}</span>
+          </div>
+        )}
         
         <div style={styles.menu}>
-          <Link to="/" style={styles.link}>
-            <span style={styles.linkIcon}>🏠</span> Trang chủ
+          <Link to={user ? roleHomePath : '/discover'} style={styles.link}>
+            <span style={styles.linkIcon}>🏠</span> {mainNavLabel}
+          </Link>
+
+          <Link to="/discover" style={styles.link}>
+            <span style={styles.linkIcon}>🔎</span> Khám phá sân
           </Link>
           
           {user ? (
             <>
               {user.role === 'USER' && (
-                <Link to="/my-bookings" style={styles.link}>
-                  <span style={styles.linkIcon}>📅</span> Lịch đặt
-                </Link>
+                <>
+                  <Link to="/my-bookings" style={styles.link}>
+                    <span style={styles.linkIcon}>📅</span> Lịch đặt
+                  </Link>
+                </>
               )}
               {user.role === 'OWNER' && (
                 <>
@@ -46,7 +111,7 @@ const Navbar = () => {
               )}
               {user.role === 'ADMIN' && (
                 <>
-                  <Link to="/admin" style={styles.link}>
+                  <Link to="/admin/pitches" style={styles.link}>
                     <span style={styles.linkIcon}>✅</span> Duyệt sân
                   </Link>
                   <Link to="/admin/users" style={styles.link}>
@@ -55,8 +120,8 @@ const Navbar = () => {
                 </>
               )}
               <Link to="/profile" style={styles.profileLink}>
-                <div style={styles.avatar}>{user.fullName?.charAt(0)?.toUpperCase()}</div>
-                <span>{user.fullName}</span>
+                <div style={{ ...styles.avatar, color: '#1f2937', backgroundColor: theme.accent }}>{user.fullName?.charAt(0)?.toUpperCase()}</div>
+                <span style={styles.profileName}>{user.fullName}</span>
               </Link>
               <button onClick={handleLogout} style={styles.logoutBtn}>
                 🚪 Đăng xuất
@@ -78,9 +143,7 @@ const Navbar = () => {
 
 const styles = {
   nav: {
-    background: 'linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #388E3C 100%)',
-    padding: '0.75rem 0',
-    boxShadow: '0 4px 20px rgba(27, 94, 32, 0.3)',
+    padding: '0.7rem 0',
     position: 'fixed',
     top: 0,
     left: 0,
@@ -88,12 +151,13 @@ const styles = {
     zIndex: 1000,
   },
   container: {
-    maxWidth: '1200px',
+    maxWidth: '1320px',
     margin: '0 auto',
-    padding: '0 2rem',
+    padding: '0 1.5rem',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: '1rem',
   },
   logo: {
     display: 'flex',
@@ -117,22 +181,57 @@ const styles = {
     fontWeight: '800',
     textShadow: '0 2px 4px rgba(0,0,0,0.3)',
   },
+  roleBadge: {
+    flex: '0 0 auto',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.1rem',
+    border: '1px solid',
+    borderRadius: '999px',
+    padding: '0.35rem 0.75rem',
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    minWidth: '170px',
+    maxWidth: '210px',
+  },
+  roleBadgeTitle: {
+    display: 'block',
+    fontSize: '0.82rem',
+    fontWeight: '700',
+    lineHeight: 1.2,
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+  },
+  roleBadgeSubtitle: {
+    display: 'block',
+    fontSize: '0.73rem',
+    color: 'rgba(255,255,255,0.92)',
+    lineHeight: 1.2,
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+  },
   menu: {
     display: 'flex',
-    gap: '1rem',
+    gap: '0.6rem',
     alignItems: 'center',
+    flexWrap: 'nowrap',
+    justifyContent: 'flex-end',
+    marginLeft: 'auto',
   },
   link: {
     color: 'rgba(255,255,255,0.9)',
     textDecoration: 'none',
     fontWeight: '500',
-    padding: '0.5rem 1rem',
+    padding: '0.48rem 0.8rem',
     borderRadius: '8px',
     transition: 'all 0.3s ease',
     display: 'flex',
     alignItems: 'center',
     gap: '0.4rem',
-    fontSize: '0.95rem',
+    fontSize: '0.92rem',
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    whiteSpace: 'nowrap',
   },
   linkIcon: {
     fontSize: '1rem',
@@ -149,6 +248,13 @@ const styles = {
     backgroundColor: 'rgba(255,255,255,0.15)',
     transition: 'all 0.3s ease',
     cursor: 'pointer',
+    maxWidth: '205px',
+    whiteSpace: 'nowrap',
+  },
+  profileName: {
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
   },
   avatar: {
     width: '32px',
@@ -175,13 +281,15 @@ const styles = {
     background: 'linear-gradient(135deg, #c0392b 0%, #e74c3c 100%)',
     color: 'white',
     border: 'none',
-    padding: '0.5rem 1.25rem',
+    padding: '0.5rem 1rem',
     borderRadius: '8px',
     cursor: 'pointer',
     fontSize: '0.9rem',
     fontWeight: '600',
     boxShadow: '0 2px 8px rgba(231, 76, 60, 0.3)',
     transition: 'all 0.3s ease',
+    whiteSpace: 'nowrap',
+    minWidth: '108px',
   },
   registerBtn: {
     background: 'linear-gradient(135deg, #FFD700 0%, #FFA000 100%)',
